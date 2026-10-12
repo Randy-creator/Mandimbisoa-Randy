@@ -184,13 +184,13 @@ export const copy: Record<Locale, Copy> = {
     hero: {
       eyebrow: "Bonjour",
       title: "Je suis",
-      role: "Développeur full-stack & Dev/Sec Ops · Antananarivo, Madagascar",
+      role: "Développeur full-stack & Dev/Sec Ops & Designer UI/UX · Madagascar",
       quote:
         "Curieux de nature, j'aime comprendre un système avant de le toucher — puis livrer quelque chose de propre, vite et qui tient dans la durée.",
       quoteBy: "Mandimbisoa Randy",
       socialsTitle: "Me suivre",
       lead:
-        "Développeur Full-Stack | Je conçois des applications web et mobiles fluides, performantes et évolutives. Passionné par l'innovation technique, je transforme vos idées en solutions logicielles robustes et concrètes.",
+        "Je conçois des applications, modeles, maquettes web et mobiles fluides, performantes et évolutives. Passionné par l'innovation technique, je transforme vos idées en solutions logicielles robustes et concrètes.",
       ctaPrimary: "Voir mes projets",
       ctaSecondary: "Me contacter",
       scroll: "Défiler",
@@ -445,12 +445,12 @@ export const copy: Record<Locale, Copy> = {
     hero: {
       eyebrow: "Hello",
       title: "I'm",
-      role: "Full-Stack Developer & Dev/Sec Ops · Antananarivo, Madagascar",
+      role: "Full-Stack Developer & Dev/Sec Ops & Designer UI/UX · Madagascar",
       quote:
         "Curious by nature, I like understanding a system before I touch it — then shipping something clean, quickly, and built to last.",
       quoteBy: "Mandimbisoa Randy",
       socialsTitle: "Find me",
-      lead: "Full-Stack Developer | I build fast, scalable web and mobile applications. Passionate about modern tech, I transform complex ideas into clean, robust, and impactful software solutions.",
+      lead: "I build fast, scalable web and mobile applications, design and models. Passionate about modern tech, I transform complex ideas into clean, robust, and impactful software solutions.",
       ctaPrimary: "View my projects",
       ctaSecondary: "Get in touch",
       scroll: "Scroll",
