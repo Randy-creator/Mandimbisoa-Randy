@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Bricolage_Grotesque, Nunito } from "next/font/google";
 import { SiteProvider } from "@/components/providers";
 import { copy, profile } from "@/lib/content";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+});
+
+const text = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 const bootstrap = `(function(){try{
@@ -77,7 +82,7 @@ export default function RootLayout(props: LayoutProps<"/">) {
     <html
       lang="fr"
       data-theme="light"
-      className={`${poppins.variable} h-full antialiased`}
+      className={`${display.variable} ${text.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
