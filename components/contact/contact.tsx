@@ -59,7 +59,7 @@ export function Contact() {
         />
       </div>
 
-      <div className="mx-auto w-full max-w-[110rem] px-4 sm:px-6 lg:px-10">
+      <div className="relative z-2 mx-auto w-full max-w-[110rem] px-4 sm:px-6 lg:px-10">
         <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-4 sm:p-12 lg:p-14">
           <div aria-hidden className="bg-grain pointer-events-none absolute inset-0 opacity-[0.03]" />
           <div

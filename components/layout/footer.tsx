@@ -45,7 +45,7 @@ export function Footer() {
         />
       </div>
 
-      <div className="relative mx-auto w-full max-w-[110rem] px-6 py-16 lg:px-10 lg:py-20">
+      <div className="relative z-2 mx-auto w-full max-w-[110rem] px-6 py-16 lg:px-10 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-10">
                     <div>
             <p className="font-display text-lg font-semibold tracking-tight">

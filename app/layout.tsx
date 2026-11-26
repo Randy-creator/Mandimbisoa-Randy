@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { CSSProperties } from "react";
 import { Bricolage_Grotesque, Nunito } from "next/font/google";
 import { SiteProvider } from "@/components/providers";
 import { copy, profile } from "@/lib/content";
@@ -89,6 +90,19 @@ export default function RootLayout(props: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
       </head>
       <body className="min-h-full bg-bg text-fg">
+        <div className="rain-field" aria-hidden="true">
+          {Array.from({ length: 36 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                "--rain-x": `${(i * 37 % 108) + 2}%`,
+                "--rain-duration": `${1.5 + (i * 7 % 13) / 10}s`,
+                "--rain-delay": `-${(i * 113 % 260) / 100}s`,
+                "--rain-length": `${23 + (i * 17 % 35)}px`,
+              } as CSSProperties}
+            />
+          ))}
+        </div>
         <SiteProvider>{children}</SiteProvider>
       </body>
     </html>

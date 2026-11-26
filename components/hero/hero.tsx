@@ -105,7 +105,7 @@ export function Hero() {
         />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[110rem] flex-1 flex-col justify-center px-5 pt-24 sm:px-6 pb-14 sm:pt-32 lg:px-10">
+      <div className="relative z-2 mx-auto flex w-full max-w-[110rem] flex-1 flex-col justify-center px-5 pt-24 sm:px-6 pb-14 sm:pt-32 lg:px-10">
                 <div className="text-center">
           <Reveal from="down">
             <p className="inline-flex items-center gap-2 text-sm font-medium text-hero-muted sm:gap-3 sm:text-base">

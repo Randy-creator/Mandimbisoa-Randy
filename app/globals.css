@@ -521,3 +521,40 @@
   from { opacity: 0; transform: scale(.985); }
   to { opacity: 1; transform: scale(1); }
 }
+
+.rain-field {
+  --rain-color: rgb(135 92 42 / 0.24);
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .rain-field {
+  --rain-color: rgb(255 223 174 / 0.26);
+}
+
+.rain-field span {
+  position: absolute;
+  top: -4rem;
+  left: var(--rain-x);
+  width: 1px;
+  height: var(--rain-length);
+  border-radius: 999px;
+  background: linear-gradient(transparent, var(--rain-color));
+  animation: rain-fall var(--rain-duration) linear var(--rain-delay) infinite;
+}
+
+@keyframes rain-fall {
+  from { transform: translate3d(0, 0, 0) rotate(8deg); }
+  to { transform: translate3d(-15dvh, calc(100dvh + 5rem), 0) rotate(8deg); }
+}
+
+@media (max-width: 639px) {
+  .rain-field span:nth-child(even) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain-field { display: none; }
+}

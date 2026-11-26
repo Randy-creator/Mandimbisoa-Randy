@@ -55,7 +55,7 @@ export function Section({
 
       <Garden variant={garden} tone={band ? "band" : "page"} />
 
-      <div className="relative mx-auto w-full max-w-[110rem] px-6 lg:px-10">
+      <div className="relative z-2 mx-auto w-full max-w-[110rem] px-6 lg:px-10">
         <Reveal
           from={headingFrom}
           className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}
