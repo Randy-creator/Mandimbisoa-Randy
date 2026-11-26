@@ -1,22 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSite } from "@/components/providers";
 import { Reveal } from "@/components/ui";
+import { ProjectGallery } from "./project-gallery";
 import { ProjectArt } from "./project-art";
 import {
+  ArrowRightIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "@/components/ui";
 
-const MOBILE_QUERY = "(max-width: 639px)";
+const MOBILE_QUERY = "(width < 40rem)";
 
 export function ProjectsCarousel() {
-  const { t } = useSite();
+  const { t, locale } = useSite();
   const items = t.projects.items;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const trackRef = useRef<HTMLUListElement | null>(null);
   const slideRefs = useRef<Array<HTMLLIElement | null>>([]);
@@ -34,40 +37,20 @@ export function ProjectsCarousel() {
     (next: number) => {
       const wrapped = ((next % items.length) + items.length) % items.length;
       setIndex(wrapped);
-      if (mqMatches()) {
-        slideRefs.current[wrapped]?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "center",
-        });
+      if (window.matchMedia(MOBILE_QUERY).matches) {
+        const track = trackRef.current;
+        const slide = slideRefs.current[wrapped];
+        if (track && slide) {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          track.scrollTo({ left: slide.offsetLeft, behavior: reduced ? "instant" : "smooth" });
+        }
       }
     },
     [items.length],
   );
 
-  function mqMatches() {
-    return typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches;
-  }
-
-  const step = useCallback(
-    (delta: number) => {
-      setIndex((current) => {
-        const wrapped = (current + delta + items.length) % items.length;
-        if (mqMatches()) {
-          slideRefs.current[wrapped]?.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest",
-            inline: "center",
-          });
-        }
-        return wrapped;
-      });
-    },
-    [items.length],
-  );
-
-  const next = useCallback(() => step(1), [step]);
-  const prev = useCallback(() => step(-1), [step]);
+  const next = () => go(index + 1);
+  const prev = () => go(index - 1);
 
   const onTrackScroll = useCallback(() => {
     const track = trackRef.current;
@@ -88,7 +71,7 @@ export function ProjectsCarousel() {
   }, []);
 
   useEffect(() => {
-    if (paused || isMobile) return;
+    if (paused || isMobile || galleryOpen) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = window.setInterval(() => {
@@ -98,21 +81,19 @@ export function ProjectsCarousel() {
     }, 7000);
 
     return () => window.clearInterval(timer);
-  }, [paused, isMobile, items.length]);
+  }, [paused, isMobile, galleryOpen, items.length]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev]);
 
   return (
     <Reveal from="scale">
       <div
         className="relative"
+        onKeyDown={(event) => {
+          if (galleryOpen || event.defaultPrevented || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+          event.preventDefault();
+          if (event.key === "ArrowLeft") prev();
+          else next();
+        }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
@@ -127,18 +108,14 @@ export function ProjectsCarousel() {
           <ul
             ref={trackRef}
             onScroll={isMobile ? onTrackScroll : undefined}
-            className={
-              isMobile
-                ? "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                : "flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            }
-            style={isMobile ? undefined : { transform: `translateX(-${index * 100}%)` }}
+            className="relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:snap-none sm:overflow-visible sm:[transform:translateX(var(--project-offset))] sm:transition-transform sm:duration-500 sm:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{ "--project-offset": `-${index * 100}%` } as CSSProperties}
             onTouchStart={(e) => {
               touchStart.current = e.touches[0]?.clientX ?? null;
             }}
             onTouchEnd={(e) => {
 
-              if (isMobile) return;
+              if (isMobile || galleryOpen) return;
               const start = touchStart.current;
               const end = e.changedTouches[0]?.clientX;
               touchStart.current = null;
@@ -153,23 +130,20 @@ export function ProjectsCarousel() {
                 ref={(el) => {
                   slideRefs.current[i] = el;
                 }}
-                className={
-                  isMobile
-                    ? "w-[86%] shrink-0 snap-center px-0.5 sm:w-full sm:px-0"
-                    : "w-full shrink-0"
-                }
+                className="flex w-full min-w-0 shrink-0 snap-start"
                 aria-hidden={i !== index}
+                inert={i !== index}
                 aria-roledescription="slide"
                 aria-label={`${i + 1} / ${items.length}`}
               >
-                <article className="card relative m-1 overflow-hidden">
+                <article className="card relative m-1 min-w-0 flex-1 overflow-hidden">
                                     <div
                     aria-hidden
                     className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-brand/60 via-brand/25 to-transparent"
                   />
 
                   <div className="p-5 sm:p-10">
-                    <div className="relative grid gap-8 sm:gap-10 lg:grid-cols-[1.5fr_0.5fr] lg:gap-16 xl:gap-20">
+                    <div className="relative grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
                       <div>
                         <p className="text-sm font-semibold tracking-[0.14em] text-accent uppercase">
                           {project.context}
@@ -207,31 +181,44 @@ export function ProjectsCarousel() {
                             </li>
                           ))}
                         </ul>
+                        {project.website && (
+                          <a
+                            href={project.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-lift mt-6 border border-line bg-surface px-4 py-2.5 font-semibold text-accent hover:border-accent"
+                          >
+                            {locale === "fr" ? "Voir le site" : "Visit the website"}
+                            <ArrowRightIcon className="size-4" />
+                          </a>
+                        )}
                       </div>
 
                       <aside className="lg:border-l lg:border-line lg:pl-10">
-                                                <ProjectArt
-                          index={i}
-                          label={`${project.title} — ${t.projects.preview}`}
-                        />
+                        {project.screenshots ? (
+                          <ProjectGallery title={project.title} screenshots={project.screenshots} onOpenChange={setGalleryOpen} />
+                        ) : (
+                          <ProjectArt index={i} label={`${project.title} — ${t.projects.preview}`} />
+                        )}
 
-                        <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-muted uppercase sm:mt-8">
-                          {t.projects.counter} {items.length}
-                        </p>
-                        <p className="mt-2 font-display text-5xl font-bold text-gradient sm:text-6xl">
-                          {String(index + 1).padStart(2, "0")}
-                        </p>
-
-                        {project.metric ? (
-                          <div className="mt-6 border-t border-line pt-5 sm:mt-8 sm:pt-6">
-                            <p className="font-display text-2xl font-bold text-accent sm:text-3xl">
-                              {project.metric.value}
-                            </p>
-                            <p className="mt-1 text-sm leading-snug text-muted">
-                              {project.metric.label}
-                            </p>
-                          </div>
-                        ) : null}
+                        <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-line pt-4 sm:mt-6">
+                          {project.metric && (
+                            <div>
+                              <p className="font-display text-2xl font-bold text-accent sm:text-3xl">
+                                {project.metric.value}
+                              </p>
+                              <p className="mt-1 text-sm leading-snug text-muted">
+                                {project.metric.label}
+                              </p>
+                            </div>
+                          )}
+                          <p className="ml-auto flex items-baseline gap-2 text-sm text-muted">
+                            <span className="font-display text-2xl font-bold text-gradient">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            {t.projects.counter} {String(items.length).padStart(2, "0")}
+                          </p>
+                        </div>
                       </aside>
                     </div>
                   </div>
@@ -242,19 +229,18 @@ export function ProjectsCarousel() {
         </div>
 
                 <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                    <ul aria-hidden className="flex items-center gap-2 sm:hidden">
+                    <ul className="flex items-center gap-2 sm:hidden">
             {items.map((item, i) => (
               <li key={item.title} className="flex-1">
                 <button
                   type="button"
                   onClick={() => go(i)}
-                  tabIndex={-1}
-                  aria-label={`${t.projects.goTo} ${i + 1}`}
-                  className="block h-1.5 w-full rounded-full bg-line-strong"
+                  aria-current={i === index}
+                  aria-label={`${t.projects.goTo} ${i + 1} · ${item.title}`}
+                  className="flex h-8 w-full items-center rounded-md"
                 >
                   <span
-                    className="block h-full rounded-full bg-brand transition-[width] duration-500 ease-out"
-                    style={{ width: i <= index ? "100%" : "0%" }}
+                    className={`block h-1.5 w-full rounded-full transition-colors duration-300 ${i === index ? "bg-accent" : "bg-line-strong"}`}
                   />
                 </button>
               </li>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/providers";
 import { sectionIds } from "@/lib/content";
 import {
@@ -13,6 +13,8 @@ import {
 } from "@/components/ui";
 
 function ThemeToggle() {
+  const { locale } = useSite();
+
   return (
     <button
       type="button"
@@ -20,13 +22,14 @@ function ThemeToggle() {
         const root = document.documentElement;
         const next = root.dataset.theme === "dark" ? "light" : "dark";
         root.dataset.theme = next;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#221a22" : "#fffbf0");
         try {
           localStorage.setItem("mr-theme", next);
         } catch {}
       }}
-      aria-label="Toggle colour theme"
+      aria-label={locale === "fr" ? "Changer le thème" : "Toggle colour theme"}
 
-      className="btn btn-icon btn-lift btn-sheen group size-9 border border-line bg-surface text-muted hover:border-[var(--nav-ring)] hover:bg-[var(--nav-ring)] hover:text-bg"
+      className="btn btn-icon btn-lift btn-sheen group size-10 shrink-0 border border-line bg-surface text-muted hover:border-[var(--nav-ring)] hover:bg-[var(--nav-ring)] hover:text-bg"
     >
             <SunIcon className="hidden size-4.5 dark:block group-hover:animate-[spin-y_0.5s_ease-out]" />
       <MoonIcon className="size-4.5 dark:hidden group-hover:animate-[spin-y_reverse_0.5s_ease-out]" />
@@ -46,9 +49,9 @@ function LanguageToggle({ onNavigate }: { onNavigate: () => void }) {
         onNavigate();
       }}
       aria-label={locale === "fr" ? "Switch to English" : "Passer en français"}
-      className="btn btn-lift btn-sheen group h-9 border border-line bg-surface px-3.5 text-muted hover:border-[var(--nav-line)] hover:bg-[var(--nav-hover)] hover:text-fg"
+      className="btn btn-lift btn-sheen group h-10 shrink-0 border border-line bg-surface px-2.5 text-muted sm:px-3.5 hover:border-[var(--nav-line)] hover:bg-[var(--nav-hover)] hover:text-fg"
     >
-      <GlobeIcon className="size-4.5 transition-transform duration-500 group-hover:rotate-[120deg]" />
+      <GlobeIcon className="hidden size-4.5 transition-transform duration-500 sm:block group-hover:rotate-[120deg]" />
       <span className="text-xs font-semibold tracking-widest">{next}</span>
     </button>
   );
@@ -59,6 +62,7 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
+  const menuToggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -87,12 +91,23 @@ export function Nav() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuToggle.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = prev;
     };
   }, [open]);
@@ -105,17 +120,17 @@ export function Nav() {
         }`}
       >
         <nav
-          className={`glass mx-auto flex items-center justify-between gap-3 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] xl:!bg-transparent xl:backdrop-filter-none xl:h-16 xl:max-w-[110rem] xl:px-10 ${
+          className={`glass mx-auto flex items-center justify-between gap-2 transition-all sm:gap-3 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] xl:!bg-transparent xl:backdrop-filter-none xl:h-16 xl:max-w-[110rem] xl:px-10 ${
             scrolled
-              ? "mt-2.5 h-14 w-[calc(100%-1.5rem)] rounded-2xl border border-line px-3 shadow-lg shadow-black/10 xl:mt-0 xl:h-16 xl:w-full xl:rounded-none xl:border-0 xl:px-10 xl:shadow-none"
-              : "mt-2.5 h-14 w-[calc(100%-1.5rem)] rounded-2xl border border-line/60 px-3 xl:mt-0 xl:h-16 xl:w-full xl:rounded-none xl:border-0 xl:px-10"
+              ? "mt-2.5 h-14 w-[calc(100%-1.5rem)] rounded-2xl border border-line px-2.5 shadow-lg shadow-black/10 xl:mt-0 xl:h-16 xl:w-full xl:rounded-none xl:border-0 xl:px-10 xl:shadow-none"
+              : "mt-2.5 h-14 w-[calc(100%-1.5rem)] rounded-2xl border border-line/60 px-2.5 xl:mt-0 xl:h-16 xl:w-full xl:rounded-none xl:border-0 xl:px-10"
           }`}
         >
           <a
             href="#top"
-            className="shrink-0 font-display text-base font-semibold tracking-tight sm:text-lg"
+            className="min-w-0 font-display text-sm leading-tight font-semibold tracking-tight sm:text-lg"
           >
-            Mandimbisoa&nbsp;Randy
+            Mandimbisoa Randy
           </a>
 
           <ul className="hidden items-center gap-0.5 xl:flex">
@@ -157,19 +172,21 @@ export function Nav() {
             })}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageToggle onNavigate={() => setOpen(false)} />
             <ThemeToggle />
             <a
               href={`#${sectionIds[locale].contact}`}
-              className="btn btn-lift btn-sheen hidden whitespace-nowrap bg-[#17240a] px-5 py-2.5 text-[0.95rem] font-medium text-white hover:shadow-lg hover:shadow-black/20 dark:bg-white dark:text-[#14190f] md:inline-flex"
+              className="btn btn-lift btn-sheen hidden whitespace-nowrap bg-action px-5 py-2.5 text-[0.95rem] font-medium text-action-fg hover:bg-action-hover hover:shadow-lg hover:shadow-black/20 md:inline-flex"
             >
               {t.nav.cta}
               <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
             </a>
             <button
               type="button"
+              ref={menuToggle}
               onClick={() => setOpen((v) => !v)}
+              aria-controls="mobile-menu"
               aria-expanded={open}
               aria-label={open ? t.nav.close : t.nav.menu}
               className="btn btn-icon btn-lift group size-10 border border-line bg-surface text-fg hover:border-brand xl:hidden"
@@ -191,6 +208,8 @@ export function Nav() {
 
             <div
         className={`fixed inset-0 z-40 xl:hidden ${open ? "" : "pointer-events-none"}`}
+        id="mobile-menu"
+        inert={!open}
         aria-hidden={!open}
       >
         <div
@@ -200,7 +219,7 @@ export function Nav() {
           }`}
         />
         <div
-          className={`glass absolute inset-x-3 top-[4.5rem] rounded-[1.75rem] border border-line p-2.5 shadow-2xl shadow-black/20 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`glass absolute inset-x-3 top-[4.5rem] max-h-[calc(100dvh-5.25rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] border border-line p-2.5 shadow-2xl shadow-black/20 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             open
               ? "translate-y-0 scale-100 opacity-100"
               : "-translate-y-4 scale-95 opacity-0"
@@ -231,7 +250,7 @@ export function Nav() {
             href={`#${sectionIds[locale].contact}`}
             onClick={() => setOpen(false)}
             style={{ transitionDelay: open ? "240ms" : "0ms" }}
-            className={`btn btn-lift mt-2 w-full bg-fg px-5 py-3.5 text-base font-medium text-bg transition-all duration-400 ease-out ${
+            className={`btn btn-lift mt-2 w-full bg-action px-5 py-3.5 text-base font-medium text-action-fg transition-all duration-400 ease-out ${
               open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
             }`}
           >

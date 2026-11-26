@@ -17,7 +17,7 @@ import {
 
 function PortraitArch() {
   return (
-    <div className="animate-bob-tilt relative mx-auto w-64 sm:w-80 lg:w-88">
+    <div className="animate-bob-tilt relative mx-auto w-full max-w-64 sm:max-w-80 lg:w-88 lg:max-w-none">
             <div className="aspect-square overflow-hidden rounded-full bg-white">
         <Image
           src="/images/portrait.png"
@@ -58,7 +58,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative left-1/2 flex w-screen -translate-x-1/2 min-h-[100svh] flex-col justify-center overflow-hidden bg-hero text-hero-fg"
+      className="relative flex w-full min-h-[100svh] flex-col justify-center overflow-hidden bg-hero text-hero-fg"
     >
             <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
@@ -105,18 +105,18 @@ export function Hero() {
         />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[110rem] flex-1 flex-col justify-center px-6 pt-28 pb-14 sm:pt-32 lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-[110rem] flex-1 flex-col justify-center px-5 pt-24 sm:px-6 pb-14 sm:pt-32 lg:px-10">
                 <div className="text-center">
           <Reveal from="down">
-            <p className="inline-flex items-center gap-3 text-base font-medium text-hero-muted">
-              <span className="h-px w-9 bg-hero-line" />
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-hero-muted sm:gap-3 sm:text-base">
+              <span className="h-px w-5 shrink-0 bg-hero-line sm:w-9" />
               {t.hero.eyebrow}
-              <span className="h-px w-9 bg-hero-line" />
+              <span className="h-px w-5 shrink-0 bg-hero-line sm:w-9" />
             </p>
           </Reveal>
 
           <Reveal delay={80}>
-            <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-7xl lg:text-[6.5rem]">
+            <h1 className="mt-5 text-[clamp(1.85rem,8vw,2.6rem)] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-7xl lg:text-[6.5rem]">
               <span className="text-hero-fg/70">{t.hero.title}</span>{" "}
               {profile.firstName} {profile.lastName}
             </h1>
@@ -229,7 +229,7 @@ export function Hero() {
                 <Reveal from="up" delay={120} className="mt-14 flex flex-wrap justify-center gap-3.5 lg:mt-20">
           <a
             href={`#${sectionIds[locale].projects}`}
-            className="btn btn-lift btn-sheen group bg-[#1b1b1b] px-8 py-4 text-base font-semibold text-white hover:gap-3 hover:bg-black hover:shadow-xl hover:shadow-black/25"
+            className="btn btn-lift btn-sheen group bg-action px-6 py-4 text-base font-semibold text-action-fg hover:bg-action-hover sm:px-8 hover:shadow-xl hover:shadow-black/25"
           >
             {t.hero.ctaPrimary}
             <ArrowRightIcon className="size-4.5 transition-transform group-hover:translate-x-0.5" />
@@ -237,7 +237,7 @@ export function Hero() {
           <a
             href={profile.cv.href}
             download={profile.cv.filename}
-            className="btn btn-lift btn-sheen bg-white px-7 py-4 text-base font-semibold text-[#1b1b1b] hover:bg-white/85 hover:shadow-xl hover:shadow-black/15"
+            className="btn btn-lift btn-sheen border border-hero-line bg-bg px-6 py-4 text-base font-semibold text-fg hover:bg-surface-2 sm:px-7 hover:shadow-xl hover:shadow-black/15"
           >
             <DownloadIcon className="size-4.5" />
             {t.cv.cta}

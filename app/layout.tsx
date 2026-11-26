@@ -13,9 +13,10 @@ const poppins = Poppins({
 
 const bootstrap = `(function(){try{
 var d=document.documentElement,s=localStorage;
-d.dataset.theme=s.getItem('mr-theme')||'dark';
+d.dataset.theme=s.getItem('mr-theme')==='dark'?'dark':'light';
 d.lang=s.getItem('mr-locale')||'fr';
-}catch(e){d.dataset.theme='dark';d.lang='fr';}})();`;
+d.querySelector('meta[name=theme-color]')?.setAttribute('content',d.dataset.theme==='dark'?'#221a22':'#fffbf0');
+}catch(e){d.dataset.theme='light';d.lang='fr';}})();`;
 
 const siteUrl = (() => {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -66,10 +67,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0518" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f1ff" },
-  ],
+  themeColor: "#fffbf0",
 };
 
 export default function RootLayout(props: LayoutProps<"/">) {
@@ -78,7 +76,7 @@ export default function RootLayout(props: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      data-theme="dark"
+      data-theme="light"
       className={`${poppins.variable} h-full antialiased`}
       suppressHydrationWarning
     >

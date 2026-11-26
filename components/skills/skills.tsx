@@ -72,8 +72,8 @@ export function Skills() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
 
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-xl bg-brand/12 text-accent transition-all duration-500 ease-out group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-brand group-hover:text-bg">
+                  <div className="flex items-center gap-3 pr-5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/12 text-accent transition-all duration-500 ease-out group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-brand group-hover:text-bg">
                       <Icon className="size-5" />
                     </span>
                     <h3 className="font-display text-lg font-semibold transition-colors duration-500 group-hover:text-accent">
@@ -83,13 +83,13 @@ export function Skills() {
 
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {group.items.map((item) => (
-                      <li key={item}>
-                        <span className="group/t inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-sm whitespace-nowrap text-muted transition-colors duration-300 hover:border-brand/50 hover:text-fg">
+                      <li key={item} className="max-w-full">
+                        <span className="group/t inline-flex max-w-full items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-sm [overflow-wrap:anywhere] text-muted transition-colors duration-300 hover:border-brand/50 hover:text-fg">
                           <span
                             aria-hidden
-                            className="size-2 rounded-[3px] bg-brand/50 transition-colors duration-300 group-hover/t:bg-brand"
+                            className="size-2 shrink-0 rounded-[3px] bg-brand/50 transition-colors duration-300 group-hover/t:bg-brand"
                           />
-                          {item}
+                          <span className="min-w-0">{item}</span>
                         </span>
                       </li>
                     ))}

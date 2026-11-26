@@ -59,15 +59,15 @@ export function Contact() {
         />
       </div>
 
-      <div className="mx-auto w-full max-w-[110rem] px-6 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-8 sm:p-12 lg:p-14">
+      <div className="mx-auto w-full max-w-[110rem] px-4 sm:px-6 lg:px-10">
+        <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-4 sm:p-12 lg:p-14">
           <div aria-hidden className="bg-grain pointer-events-none absolute inset-0 opacity-[0.03]" />
           <div
             aria-hidden
             className="wash -top-40 -left-24 size-[26rem] bg-[var(--wash-1)] opacity-70"
           />
 
-          <div className="relative grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-20">
+          <div className="relative grid gap-8 sm:gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-20">
                         <Reveal from="left" className="min-w-0">
               <p className="eyebrow-underline mb-3 inline-block text-xs font-semibold tracking-[0.22em] text-accent uppercase">
                 {t.contact.eyebrow}
@@ -90,7 +90,7 @@ export function Contact() {
                         <span className="block text-xs font-semibold tracking-[0.18em] text-muted uppercase">
                           {t.contact[labelKeys[key]]}
                         </span>
-                        <span className="block truncate text-base text-fg">{value}</span>
+                        <span className="block text-sm text-fg [overflow-wrap:anywhere] sm:text-base">{value}</span>
                       </span>
                     </>
                   );
@@ -99,14 +99,14 @@ export function Contact() {
                     <a
                       key={key}
                       href={href}
-                      className="btn btn-lift !rounded-xl group w-full justify-start border border-line bg-surface px-5 py-4 hover:border-line-strong hover:bg-surface-2"
+                      className="btn btn-lift !rounded-xl group w-full justify-start border border-line bg-surface px-3 py-3 sm:px-5 sm:py-4 hover:border-line-strong hover:bg-surface-2"
                     >
                       {inner}
                     </a>
                   ) : (
                     <div
                       key={key}
-                      className="btn !rounded-xl group w-full justify-start border border-line bg-surface px-5 py-4"
+                      className="btn !rounded-xl group w-full justify-start border border-line bg-surface px-3 py-3 sm:px-5 sm:py-4"
                     >
                       {inner}
                     </div>

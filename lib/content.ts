@@ -1,3 +1,12 @@
+const sdfScreenshots = [
+  { src: "/project/Screenshot_20261126_111754.png", height: 1080, fr: "Page d’accueil", en: "Home page" },
+  { src: "/project/Screenshot_20261126_111926.png", height: 1080, fr: "Catalogue des services", en: "Service catalogue" },
+  { src: "/project/Screenshot_20261126_135735.png", height: 952, fr: "Page SDF Déménagement", en: "SDF Déménagement page" },
+  { src: "/project/Screenshot_20261126_135807.png", height: 1080, fr: "Guide de préparation d’une expédition", en: "Shipment preparation guide" },
+  { src: "/project/Screenshot_20261126_135924.png", height: 1080, fr: "Fiche de mobilier spécialisé", en: "Specialty furniture page" },
+] as const;
+const sdfWebsite = "https://sdf-company.vercel.app/";
+
 export type Locale = "fr" | "en";
 
 export const socials = {
@@ -113,6 +122,8 @@ type Copy = {
       description: string;
       tags: string[];
       metric?: { value: string; label: string };
+      website?: string;
+      screenshots?: ReadonlyArray<{ src: string; height: number; fr: string; en: string }>;
 
       highlights: string[];
     }[];
@@ -305,7 +316,7 @@ export const copy: Record<Locale, Copy> = {
       eyebrow: "Projets",
       title: "Carnet de projets",
       subtitle:
-        "Quatre réalisations, du legacy d'État au pipeline de données — faites défiler pour feuilleter.",
+        "Du site vitrine bilingue à la refonte d’une application publique et au pipeline de données.",
       prev: "Projet précédent",
       next: "Projet suivant",
       goTo: "Aller au projet",
@@ -360,6 +371,21 @@ export const copy: Record<Locale, Copy> = {
           highlights: [
             "Algorithmes et structures de données sous contrainte de temps",
             "3ᵉ place sur l'ensemble des participants",
+          ],
+        },
+        {
+          title: "SDF Company",
+          context: "Site vitrine · Madagascar",
+          description:
+            "Création d’un site vitrine bilingue pour SDF Company à Madagascar. Le site permet de trouver une prestation parmi quatre activités, de consulter sa fiche et de contacter l’équipe.",
+          tags: ["Site vitrine", "Français / Malagasy", "Vercel"],
+          metric: { value: "17", label: "fiches de service" },
+          website: sdfWebsite,
+          screenshots: sdfScreenshots,
+          highlights: [
+            "Quatre univers visuels pour le déménagement, la logistique, le jardin et l’immobilier, et le mobilier artisanal",
+            "Un catalogue de 17 fiches avec des exemples et des conseils pour préparer sa demande",
+            "Navigation en français et en malgache, avec accès direct au contact",
           ],
         },
       ],
@@ -565,7 +591,7 @@ export const copy: Record<Locale, Copy> = {
       eyebrow: "Projects",
       title: "Project notebook",
       subtitle:
-        "Four builds, from a government legacy stack to a data pipeline — swipe through to leaf through them.",
+        "From a bilingual business website to a government application refactor and a data pipeline.",
       prev: "Previous project",
       next: "Next project",
       goTo: "Go to project",
@@ -619,6 +645,21 @@ export const copy: Record<Locale, Copy> = {
           highlights: [
             "Algorithms and data structures under a time constraint",
             "3rd place out of all participants",
+          ],
+        },
+        {
+          title: "SDF Company",
+          context: "Business website · Madagascar",
+          description:
+            "Built a bilingual website for SDF Company in Madagascar. Visitors can find a service across four business areas, read the details, and contact the team.",
+          tags: ["Business website", "French / Malagasy", "Vercel"],
+          metric: { value: "17", label: "service pages" },
+          website: sdfWebsite,
+          screenshots: sdfScreenshots,
+          highlights: [
+            "Distinct visual identities for moving, logistics, garden and real estate services, and handcrafted furniture",
+            "A catalogue of 17 service pages with examples and guidance for preparing an enquiry",
+            "French and Malagasy navigation with direct access to contact details",
           ],
         },
       ],

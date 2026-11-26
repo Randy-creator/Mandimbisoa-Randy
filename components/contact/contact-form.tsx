@@ -66,7 +66,7 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="card flex flex-col items-start gap-4 p-7">
+      <div className="card flex flex-col items-start gap-4 p-4 sm:p-7">
         <span className="grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent">
           <CheckIcon className="size-6" />
         </span>
@@ -93,7 +93,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="card p-7 sm:p-8">
+    <form onSubmit={onSubmit} noValidate className="card p-4 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-base font-medium">
@@ -179,11 +179,11 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="btn btn-lift btn-sheen group justify-center whitespace-nowrap bg-gradient-to-r from-accent to-accent-2 px-7 py-3.5 text-base font-semibold text-white hover:gap-3.5 hover:brightness-110 hover:shadow-xl hover:shadow-[var(--glow-2)] disabled:pointer-events-none disabled:opacity-60 dark:text-[#14190f]"
+          className="btn btn-lift btn-sheen group justify-center bg-action px-4 py-3.5 text-base font-semibold text-action-fg hover:bg-action-hover sm:px-7 hover:shadow-xl hover:shadow-[var(--glow-2)] disabled:pointer-events-none disabled:opacity-60"
         >
           {status === "sending" ? form.sending : form.submit}
           {status === "sending" ? (
-            <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+            <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
           ) : (
             <SendIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
           )}
@@ -194,7 +194,7 @@ export function ContactForm() {
           className="btn btn-lift w-full min-w-0 border border-line-strong px-5 py-3.5 text-base font-medium hover:border-accent hover:bg-surface sm:w-auto"
         >
           <MailIcon className="size-4.5 shrink-0" />
-          <span className="min-w-0 truncate">{profile.email}</span>
+          <span className="min-w-0 text-left [overflow-wrap:anywhere]">{profile.email}</span>
         </a>
       </div>
     </form>
