@@ -1,11 +1,30 @@
-const sdfScreenshots = [
-  { src: "/project/Screenshot_20261126_111754.png", height: 1080, fr: "Page d’accueil", en: "Home page" },
-  { src: "/project/Screenshot_20261126_111926.png", height: 1080, fr: "Catalogue des services", en: "Service catalogue" },
-  { src: "/project/Screenshot_20261126_135735.png", height: 952, fr: "Page SDF Déménagement", en: "SDF Déménagement page" },
-  { src: "/project/Screenshot_20261126_135807.png", height: 1080, fr: "Guide de préparation d’une expédition", en: "Shipment preparation guide" },
-  { src: "/project/Screenshot_20261126_135924.png", height: 1080, fr: "Fiche de mobilier spécialisé", en: "Specialty furniture page" },
-] as const;
+export type ProjectImage = { src: string; width: number; height: number; fr: string; en: string };
+
+const sdfScreenshots: ReadonlyArray<ProjectImage> = [
+  { src: "/project/Screenshot_20261126_111754.png", width: 1920, height: 1080, fr: "Page d’accueil", en: "Home page" },
+  { src: "/project/Screenshot_20261126_111926.png", width: 1920, height: 1080, fr: "Catalogue des services", en: "Service catalogue" },
+  { src: "/project/Screenshot_20261126_135735.png", width: 1920, height: 952, fr: "Page SDF Déménagement", en: "SDF Déménagement page" },
+  { src: "/project/Screenshot_20261126_135807.png", width: 1920, height: 1080, fr: "Guide de préparation d’une expédition", en: "Shipment preparation guide" },
+  { src: "/project/Screenshot_20261126_135924.png", width: 1920, height: 1080, fr: "Fiche de mobilier spécialisé", en: "Specialty furniture page" },
+];
 const sdfWebsite = "https://sdf-company.vercel.app/";
+
+const madaterraScreenshots: ReadonlyArray<ProjectImage> = [
+  { src: "/project/madaterra/accueil.jpg", width: 1600, height: 790, fr: "Page d’accueil", en: "Home page" },
+  { src: "/project/madaterra/services.jpg", width: 1600, height: 790, fr: "Explorateur des quatre services", en: "Four-service explorer" },
+  { src: "/project/madaterra/a-propos.jpg", width: 1600, height: 790, fr: "Page À propos", en: "About page" },
+  { src: "/project/madaterra/devis.jpg", width: 1600, height: 790, fr: "Demande de devis", en: "Quote request" },
+  { src: "/project/madaterra/mobile.jpg", width: 870, height: 904, fr: "Version mobile", en: "Mobile version" },
+];
+const madaterraWebsite = "https://madaterra-multi-services.vercel.app/";
+const madaterraRepository = "https://github.com/Randy-creator/madaterra-multi-services";
+
+const illustrations = {
+  legacy: { src: "/project/illustrations/legacy-code.jpg", width: 1024, height: 683, fr: "Code source coloré sur un écran", en: "Colourful source code on a screen" },
+  rideHailing: { src: "/project/illustrations/ride-hailing.jpg", width: 1024, height: 576, fr: "Taxis en mouvement dans une rue la nuit", en: "Taxis moving through a street at night" },
+  weather: { src: "/project/illustrations/weather.jpg", width: 1023, height: 667, fr: "Nuage d’orage au-dessus des montagnes", en: "Storm cloud over the mountains" },
+  contest: { src: "/project/illustrations/contest.jpg", width: 1024, height: 683, fr: "Clavier d’ordinateur portable éclairé dans le noir", en: "Laptop keyboard glowing in the dark" },
+} satisfies Record<string, ProjectImage>;
 
 export type Locale = "fr" | "en";
 
@@ -31,8 +50,6 @@ export const profile = {
     href: "/cv.pdf",
     filename: "CV-Mandimbisoa-Randy.pdf",
   },
-
-  contactTo: "randyherynyaina187@gmail.com",
 } as const;
 
 export const marquee = [
@@ -66,6 +83,7 @@ type Copy = {
     title: string;
 
     role: string;
+    roleLabel: string;
     lead: string;
     ctaPrimary: string;
     ctaSecondary: string;
@@ -114,8 +132,9 @@ type Copy = {
     next: string;
     goTo: string;
     counter: string;
-
     preview: string;
+    visit: string;
+    code: string;
     items: {
       title: string;
       context: string;
@@ -123,7 +142,9 @@ type Copy = {
       tags: string[];
       metric?: { value: string; label: string };
       website?: string;
-      screenshots?: ReadonlyArray<{ src: string; height: number; fr: string; en: string }>;
+      repository?: string;
+      screenshots?: ReadonlyArray<ProjectImage>;
+      image?: ProjectImage;
 
       highlights: string[];
     }[];
@@ -142,6 +163,8 @@ type Copy = {
     emailLabel: string;
     phoneLabel: string;
     locationLabel: string;
+    copy: string;
+    copied: string;
     socialsTitle: string;
     note: string;
     form: {
@@ -182,9 +205,9 @@ export const copy: Record<Locale, Copy> = {
     },
     nav: {
       links: [
-        { id: "skills", label: "Compétences" },
-        { id: "experience", label: "Expérience" },
         { id: "projects", label: "Projets" },
+        { id: "experience", label: "Expérience" },
+        { id: "skills", label: "Compétences" },
         { id: "contact", label: "Contact" },
       ],
       cta: "Me contacter",
@@ -196,6 +219,7 @@ export const copy: Record<Locale, Copy> = {
       eyebrow: "Bonjour",
       title: "Je suis",
       role: "Développeur full-stack & Dev/Sec Ops & Designer UI/UX · Madagascar",
+      roleLabel: "Développeur",
       quote:
         "Curieux de nature, j'aime comprendre un système avant de le toucher — puis livrer quelque chose de propre, vite et qui tient dans la durée.",
       quoteBy: "Mandimbisoa Randy",
@@ -322,13 +346,32 @@ export const copy: Record<Locale, Copy> = {
       goTo: "Aller au projet",
       counter: "sur",
       preview: "Aperçu du projet",
+      visit: "Voir le site",
+      code: "Voir le code",
       items: [
+        {
+          title: "MADATERRA",
+          context: "Site vitrine · Immo, services & transport",
+          description:
+            "Site vitrine d’une entreprise d’Ambohimangakely qui réunit immobilier, assistance administrative, transport et produits locaux. Les visiteurs découvrent les quatre métiers et envoient un message ou une demande de devis qui arrive directement par e-mail.",
+          tags: ["Next.js 16", "TypeScript", "Tailwind CSS", "Resend"],
+          metric: { value: "4", label: "métiers sur un seul site" },
+          website: madaterraWebsite,
+          repository: madaterraRepository,
+          screenshots: madaterraScreenshots,
+          highlights: [
+            "Formulaires de contact et de devis en Server Actions, avec référence unique par devis",
+            "Anti-spam sans captcha : champ piège, délai minimal et limite d’envois par IP",
+            "Explorateur de services au clavier, pages pré-rendues, sitemap et métadonnées par page",
+          ],
+        },
         {
           title: "Refonte d'une application legacy",
           context: "Ministère de la Finance",
           description:
             "Migration progressive d'une application de plus de 10 ans vers une base modulaire Laravel + Inertia + VueJS, avec une UI/UX entièrement repensée et une traçabilité des bugs.",
           tags: ["Laravel", "Inertia", "VueJS"],
+          image: illustrations.legacy,
           metric: { value: "10+ ans", label: "d'ancienneté de l'application" },
           highlights: [
             "Refonte d'une application en production depuis plus de 10 ans, sans interruption de service",
@@ -343,6 +386,7 @@ export const copy: Record<Locale, Copy> = {
           description:
             "Conception d'une API Java/Quarkus couvrant la gestion des courses, les rôles et les règles métier, avec authentification Firebase et intégration cloud.",
           tags: ["Java", "Quarkus", "Firebase"],
+          image: illustrations.rideHailing,
           highlights: [
             "Modèle métier complet : courses, rôles et permissions",
             "Authentification Firebase branchée sur l'écosystème cloud du client",
@@ -355,6 +399,7 @@ export const copy: Record<Locale, Copy> = {
           description:
             "Pipeline de données météo automatisé sous Airflow pour comparer le climat de plusieurs villes, exposé via un dashboard déployé sur Vercel.",
           tags: ["Python", "Airflow", "Vercel"],
+          image: illustrations.weather,
           highlights: [
             "Orchestration Airflow pour un traitement reproductible des relevés",
             "Analyse comparative du climat entre plusieurs villes",
@@ -367,6 +412,7 @@ export const copy: Record<Locale, Copy> = {
           description:
             "Résolution de problèmes algorithmiques complexes en temps limité lors de la CCC, avec une 3ᵉ place au classement général.",
           tags: ["Algorithmique"],
+          image: illustrations.contest,
           metric: { value: "3ᵉ", label: "place au classement" },
           highlights: [
             "Algorithmes et structures de données sous contrainte de temps",
@@ -406,6 +452,8 @@ export const copy: Record<Locale, Copy> = {
       emailLabel: "Email",
       phoneLabel: "Téléphone",
       locationLabel: "Localisation",
+      copy: "Copier l’adresse",
+      copied: "Adresse copiée",
       socialsTitle: "Réseaux",
       note: "Basé à Antananarivo, Madagascar — ouvert aux missions remote et sur site.",
       form: {
@@ -458,9 +506,9 @@ export const copy: Record<Locale, Copy> = {
     },
     nav: {
       links: [
-        { id: "skills", label: "Skills" },
-        { id: "experience", label: "Experience" },
         { id: "projects", label: "Projects" },
+        { id: "experience", label: "Experience" },
+        { id: "skills", label: "Skills" },
         { id: "contact", label: "Contact" },
       ],
       cta: "Get in touch",
@@ -472,6 +520,7 @@ export const copy: Record<Locale, Copy> = {
       eyebrow: "Hello",
       title: "I'm",
       role: "Full-Stack Developer & Dev/Sec Ops & Designer UI/UX · Madagascar",
+      roleLabel: "Developer",
       quote:
         "Curious by nature, I like understanding a system before I touch it — then shipping something clean, quickly, and built to last.",
       quoteBy: "Mandimbisoa Randy",
@@ -597,13 +646,32 @@ export const copy: Record<Locale, Copy> = {
       goTo: "Go to project",
       counter: "of",
       preview: "Project preview",
+      visit: "Visit the website",
+      code: "View the code",
       items: [
+        {
+          title: "MADATERRA",
+          context: "Business website · Real estate, services & transport",
+          description:
+            "Website for a company in Ambohimangakely that brings together real estate, administrative support, transport and local produce. Visitors explore the four business lines and send a message or a quote request that lands straight in the inbox.",
+          tags: ["Next.js 16", "TypeScript", "Tailwind CSS", "Resend"],
+          metric: { value: "4", label: "business lines on one site" },
+          website: madaterraWebsite,
+          repository: madaterraRepository,
+          screenshots: madaterraScreenshots,
+          highlights: [
+            "Contact and quote forms built on Server Actions, with a unique reference per quote",
+            "Captcha-free spam protection: honeypot field, minimum fill time and per-IP rate limit",
+            "Keyboard-friendly service explorer, pre-rendered pages, sitemap and per-page metadata",
+          ],
+        },
         {
           title: "Legacy application refactor",
           context: "Ministry of Finance",
           description:
             "Incremental migration of a 10+ year-old application to a modular Laravel + Inertia + VueJS base, with a fully rethought UI/UX and bug traceability.",
           tags: ["Laravel", "Inertia", "VueJS"],
+          image: illustrations.legacy,
           metric: { value: "10+ yrs", label: "of legacy code refactored" },
           highlights: [
             "Refactored a production application over a decade old, with no service interruption",
@@ -617,6 +685,7 @@ export const copy: Record<Locale, Copy> = {
           description:
             "Designed a Java/Quarkus API covering trips, roles and business rules, with Firebase authentication and cloud integration.",
           tags: ["Java", "Quarkus", "Firebase"],
+          image: illustrations.rideHailing,
           highlights: [
             "Complete business model: trips, roles and permissions",
             "Firebase authentication wired into the client's cloud setup",
@@ -629,6 +698,7 @@ export const copy: Record<Locale, Copy> = {
           description:
             "Automated weather data pipeline orchestrated with Airflow to compare the climate of several cities, surfaced through a dashboard deployed on Vercel.",
           tags: ["Python", "Airflow", "Vercel"],
+          image: illustrations.weather,
           highlights: [
             "Airflow orchestration for reproducible data processing",
             "Comparative climate analysis across several cities",
@@ -641,6 +711,7 @@ export const copy: Record<Locale, Copy> = {
           description:
             "Solved complex algorithmic problems under time pressure at the CCC, finishing 3rd overall.",
           tags: ["Algorithms"],
+          image: illustrations.contest,
           metric: { value: "3rd", label: "place overall" },
           highlights: [
             "Algorithms and data structures under a time constraint",
@@ -680,6 +751,8 @@ export const copy: Record<Locale, Copy> = {
       emailLabel: "Email",
       phoneLabel: "Phone",
       locationLabel: "Location",
+      copy: "Copy address",
+      copied: "Address copied",
       socialsTitle: "Elsewhere",
       note: "Based in Antananarivo, Madagascar — open to both remote and on-site work.",
       form: {
@@ -724,18 +797,3 @@ export const copy: Record<Locale, Copy> = {
     },
   },
 };
-
-export const sectionIds = {
-  fr: {
-    skills: "competences",
-    experience: "experience",
-    projects: "projets",
-    contact: "contact",
-  },
-  en: {
-    skills: "skills",
-    experience: "experience",
-    projects: "projects",
-    contact: "contact",
-  },
-} as const;

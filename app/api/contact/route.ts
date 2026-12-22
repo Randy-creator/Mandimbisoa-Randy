@@ -1,22 +1,10 @@
 import { NextResponse } from "next/server";
 import { createTransport } from "nodemailer";
+import { autoReplyMail, mailConfig, notificationMail, type ContactMessage, type OutgoingMail } from "@/lib/mail";
 
-const GMAIL_USER = process.env.GMAIL_USER;
-const GMAIL_APP_PW = process.env.GMAIL_APP_PW;
-const TO_EMAIL = process.env.CONTACT_TO_EMAIL ?? GMAIL_USER ?? "randyherynyaina187@gmail.com";
+type Payload = Partial<Record<"name" | "email" | "subject" | "message" | "website" | "locale", unknown>>;
 
-const RESEND_ENDPOINT = "https://api.resend.com/emails";
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL ?? "Portfolio <onboarding@resend.dev>";
-
-type Payload = {
-  name?: unknown;
-  email?: unknown;
-  subject?: unknown;
-  message?: unknown;
-
-  website?: unknown;
-};
+type Provider = { name: string; send: (mail: OutgoingMail) => Promise<void> };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -32,40 +20,69 @@ function headerSafe(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
-async function sendViaGmail(input: { name: string; email: string; subject: string; message: string }) {
+function gmailProvider(): Provider | null {
+  const { user, password } = mailConfig.gmail;
+  if (!user || !password) return null;
+
   const transport = createTransport({
     service: "gmail",
-    auth: { user: GMAIL_USER, pass: GMAIL_APP_PW },
+    auth: { user, pass: password },
     connectionTimeout: 8000,
     greetingTimeout: 8000,
     socketTimeout: 15000,
   });
 
-  await transport.sendMail({
-    from: `Portfolio <${GMAIL_USER}>`,
-    to: TO_EMAIL,
-    replyTo: input.email,
-    subject: `[Portfolio] ${input.subject}`,
-    text: `${input.name} (${input.email}) a écrit via le portfolio :\n\n${input.message}`,
-  });
+  return {
+    name: "gmail",
+    send: async (mail) => {
+      await transport.sendMail({
+        from: `${mailConfig.senderName} <${user}>`,
+        to: mail.to,
+        replyTo: mail.replyTo,
+        subject: mail.subject,
+        text: mail.text,
+        html: mail.html,
+      });
+    },
+  };
 }
 
-async function sendViaResend(input: { name: string; email: string; subject: string; message: string }) {
-  const res = await fetch(RESEND_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${RESEND_API_KEY}`,
-      "Content-Type": "application/json",
+function resendProvider(): Provider | null {
+  const { apiKey, from } = mailConfig.resend;
+  if (!apiKey) return null;
+
+  return {
+    name: "resend",
+    send: async (mail) => {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from,
+          to: mail.to,
+          reply_to: mail.replyTo,
+          subject: mail.subject,
+          text: mail.text,
+          html: mail.html,
+        }),
+      });
+      if (!res.ok) throw new Error(`resend ${res.status}: ${await res.text()}`);
     },
-    body: JSON.stringify({
-      from: FROM_EMAIL,
-      to: [TO_EMAIL],
-      reply_to: input.email,
-      subject: `[Portfolio] ${input.subject}`,
-      text: `${input.name} (${input.email}) wrote via the portfolio:\n\n${input.message}`,
-    }),
-  });
-  if (!res.ok) throw new Error(`resend ${res.status}: ${await res.text()}`);
+  };
+}
+
+async function deliver(providers: Provider[], mail: OutgoingMail) {
+  const failures: string[] = [];
+  for (const provider of providers) {
+    try {
+      await provider.send(mail);
+      return { ok: true as const, provider };
+    } catch (error) {
+      console.error(`[contact] ${provider.name} send failed`, error);
+      failures.push(`${provider.name}:${failureCode(error)}`);
+    }
+  }
+  return { ok: false as const, failures };
 }
 
 export async function POST(request: Request) {
@@ -80,49 +97,45 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, delivered: true });
   }
 
-  const name = headerSafe(clean(body.name, MAX_NAME));
-  const email = clean(body.email, 320);
-  const subject = headerSafe(clean(body.subject, MAX_SUBJECT));
-  const message = clean(body.message, MAX_MESSAGE);
+  const input: ContactMessage = {
+    name: headerSafe(clean(body.name, MAX_NAME)),
+    email: clean(body.email, 320),
+    subject: headerSafe(clean(body.subject, MAX_SUBJECT)),
+    message: clean(body.message, MAX_MESSAGE),
+    locale: body.locale === "en" ? "en" : "fr",
+  };
 
-  if (!name || !subject || !message) {
+  if (!input.name || !input.subject || !input.message) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
-  if (!EMAIL_RE.test(email)) {
+  if (!EMAIL_RE.test(input.email)) {
     return NextResponse.json({ error: "invalid_email" }, { status: 400 });
   }
 
-  const payload = { name, email, subject, message };
-  const hasGmail = Boolean(GMAIL_USER && GMAIL_APP_PW);
-  const hasResend = Boolean(RESEND_API_KEY);
+  const providers = [gmailProvider(), resendProvider()].filter((provider) => provider !== null);
 
-  if (!hasGmail && !hasResend) {
+  if (!providers.length) {
     console.info("[contact] submission (no mail provider configured)", {
-      name,
-      email,
-      subject,
-      length: message.length,
+      name: input.name,
+      email: input.email,
+      subject: input.subject,
+      length: input.message.length,
     });
     return NextResponse.json({ ok: true, delivered: false });
   }
 
-  const providers: Array<{ name: string; send: () => Promise<void> }> = [];
-  if (hasGmail) providers.push({ name: "gmail", send: () => sendViaGmail(payload) });
-  if (hasResend) providers.push({ name: "resend", send: () => sendViaResend(payload) });
-
-  const failures: string[] = [];
-
-  for (const provider of providers) {
-    try {
-      await provider.send();
-      return NextResponse.json({ ok: true, delivered: true });
-    } catch (error) {
-      console.error(`[contact] ${provider.name} send failed`, error);
-      failures.push(`${provider.name}:${failureCode(error)}`);
-    }
+  const result = await deliver(providers, notificationMail(input));
+  if (!result.ok) {
+    return NextResponse.json({ error: "provider_error", failures: result.failures }, { status: 502 });
   }
 
-  return NextResponse.json({ error: "provider_error", failures }, { status: 502 });
+  if (mailConfig.autoReply) {
+    await result.provider.send(autoReplyMail(input)).catch((error) => {
+      console.error("[contact] auto-reply failed", error);
+    });
+  }
+
+  return NextResponse.json({ ok: true, delivered: true });
 }
 
 function failureCode(error: unknown) {
