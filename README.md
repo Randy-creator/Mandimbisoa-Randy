@@ -89,6 +89,9 @@ indicators). Motion uses spring curves written with CSS `linear()`.
 
 ## Credits
 
+The *Blue ribbons* and *Aurora* wallpapers are original artwork made for this
+site.
+
 Wallpapers from Wikimedia Commons:
 
 - *Allée des Baobabs near Morondava* by Frank Vassen, CC BY 2.0 —

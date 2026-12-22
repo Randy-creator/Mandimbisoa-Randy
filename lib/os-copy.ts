@@ -232,6 +232,8 @@ const fr: OsCopy = {
       dynamic: "Baobabs dynamique",
       day: "Allée des Baobabs",
       sunset: "Coucher de soleil",
+      flow: "Rubans bleus",
+      glow: "Aurore",
       laterite: "Latérite",
       lagoon: "Lagon",
     },
@@ -294,7 +296,15 @@ const fr: OsCopy = {
       today: "Aujourd’hui",
       week: "Sem.",
       relative: (days) =>
-        days === 0 ? "Aujourd’hui" : days === 1 ? "Demain" : days === -1 ? "Hier" : days > 0 ? `Dans ${days} jours` : `Il y a ${-days} jours`,
+        days === 0
+          ? "Aujourd’hui"
+          : days === 1
+            ? "Demain"
+            : days === -1
+              ? "Hier"
+              : days > 0
+                ? `Dans ${days} jours`
+                : `Il y a ${-days} jours`,
     },
   },
   boot: "Démarrage",
@@ -426,6 +436,8 @@ const en: OsCopy = {
       dynamic: "Dynamic baobabs",
       day: "Avenue of the Baobabs",
       sunset: "Sunset",
+      flow: "Blue ribbons",
+      glow: "Aurora",
       laterite: "Laterite",
       lagoon: "Lagoon",
     },

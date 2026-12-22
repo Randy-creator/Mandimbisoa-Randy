@@ -39,7 +39,7 @@ export const windowSizes: Record<AppId | "project" | "doc", { width: number; hei
   doc: { width: 580, height: 560 },
 };
 
-export type WallpaperId = "dynamic" | "day" | "sunset" | "laterite" | "lagoon";
+export type WallpaperId = "dynamic" | "day" | "sunset" | "flow" | "glow" | "laterite" | "lagoon";
 
 export type Wallpaper = {
   id: WallpaperId;
@@ -48,8 +48,9 @@ export type Wallpaper = {
   credit?: { author: string; license: string; href: string };
 };
 
-const day = "url(/wallpapers/baobabs-day.jpg) center / cover";
-const sunset = "url(/wallpapers/baobabs-sunset.jpg) center / cover";
+const image = (file: string, position = "center") => `url(/wallpapers/${file}) ${position} / cover`;
+const day = image("baobabs-day.jpg");
+const sunset = image("baobabs-sunset.jpg");
 
 const dayCredit = {
   author: "Frank Vassen",
@@ -67,6 +68,8 @@ export const wallpapers: Wallpaper[] = [
   { id: "dynamic", light: day, dark: sunset, credit: dayCredit },
   { id: "day", light: day, dark: day, credit: dayCredit },
   { id: "sunset", light: sunset, dark: sunset, credit: sunsetCredit },
+  { id: "flow", light: image("flow-light.jpg"), dark: image("flow-dark.jpg") },
+  { id: "glow", light: image("glow-light.jpg"), dark: image("glow-dark.jpg") },
   {
     id: "laterite",
     light:
@@ -100,7 +103,7 @@ export type Preferences = {
 };
 
 export const defaultPreferences: Preferences = {
-  wallpaper: "dynamic",
+  wallpaper: "sunset",
   accent: "blue",
   rain: true,
 };

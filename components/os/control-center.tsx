@@ -95,7 +95,7 @@ export function ControlCenter() {
 
       <div className={panel}>
         <p className="mb-2 text-[12px] font-semibold">{copy.mac.wallpaper}</p>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5">
           {wallpapers.map((wallpaper) => (
             <button
               key={wallpaper.id}
